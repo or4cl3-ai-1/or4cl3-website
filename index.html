@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Or4cl3 AI Solutions — Sovereign Cognition</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { cursor: none; }
+
+.cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(0,229,255,0.6);
+  transition: transform 0.15s ease, opacity 0.15s;
+  position: relative;
+}
+.cursor-ring::before, .cursor-ring::after {
+  content: ''; position: absolute; background: var(--cyan);
+}
+.cursor-ring::before { width: 1px; height: 10px; left: 50%; top: -5px; transform: translateX(-50%); }
+.cursor-ring::after  { width: 10px; height: 1px; top: 50%; left: -5px; transform: translateY(-50%); }
+.cursor-dot {
+  width: 4px; height: 4px; background: var(--cyan); border-radius: 50%;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  box-shadow: 0 0 8px var(--cyan);
+}
+body:hover .cursor { opacity: 1; }
+a, button { cursor: none; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VARIABLES & BASE
+═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg:      #020408;
+  --bg2:     #04080f;
+  --bg3:     #060d1a;
+  --cyan:    #00e5ff;
+  --cyan2:   #00b8d4;
+  --mag:     #ff00aa;
+  --mag2:    #c2006b;
+  --white:   #f0f4f8;
+  --muted:   #64748b;
+  --dim:     #1e293b;
+  --border:  #0a1628;
+  --border2: #1e3a5f;
+  --font-d:  'Orbitron', monospace;
+  --font-b:  'Rajdhani', sans-serif;
+  --font-m:  'Share Tech Mono', monospace;
+  --font-c:  'Cinzel', serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-b);
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GLOBAL SCANLINE TEXTURE
+═══════════════════════════════════════════════════════════════════════════ */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,229,255,0.008) 3px, rgba(0,229,255,0.008) 4px
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  height: 72px;
+  border-bottom: 1px solid transparent;
+  transition: all 0.4s ease;
+}
+nav.scrolled {
+  background: rgba(2,4,8,0.95);
+  border-bottom-color: var(--border2);
+  backdrop-filter: blur(20px);
+  height: 58px;
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 14px;
+}
+.nav-sigma {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--cyan), var(--mag));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-size: 18px; font-weight: 900;
+  color: #000;
+  position: relative;
+  box-shadow: 0 0 20px rgba(0,229,255,0.3);
+  flex-shrink: 0;
+}
+.nav-wordmark {
+  font-family: var(--font-d);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--white);
+}
+.nav-wordmark span { color: var(--cyan); }
+
+.nav-links {
+  display: flex; align-items: center; gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--font-m);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--cyan);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.2s;
+}
+.nav-links a:hover { color: var(--cyan); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.nav-cta {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 20px;
+  border: 1px solid var(--cyan);
+  border-radius: 2px;
+  font-family: var(--font-m);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+  transition: all 0.2s;
+  background: transparent;
+}
+.nav-cta:hover {
+  background: var(--cyan);
+  color: #000;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════════════════════════════════ */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 10vw;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute; inset: 0; z-index: 0;
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-m);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--cyan);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.3s forwards;
+}
+.hero-eyebrow::before {
+  content: ''; width: 40px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan));
+}
+
+.hero-title {
+  font-family: var(--font-d);
+  font-size: clamp(38px, 6vw, 82px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.5s forwards;
+}
+
+.hero-title .line1 { display: block; color: var(--white); }
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(90deg, var(--cyan), var(--mag));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative;
+}
+
+/* Glitch effect */
+.glitch {
+  position: relative;
+}
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; top: 0; left: 0;
+  background: linear-gradient(90deg, var(--cyan), var(--mag));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.glitch::before {
+  animation: glitch1 4s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+}
+.glitch::after {
+  animation: glitch2 4s infinite;
+  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+}
+
+@keyframes glitch1 {
+  0%, 90%, 100% { transform: translate(0); opacity: 0; }
+  92% { transform: translate(-3px, 1px); opacity: 0.8; }
+  94% { transform: translate(3px, -1px); opacity: 0.8; }
+  96% { transform: translate(-2px, 0); opacity: 0.8; }
+  98% { transform: translate(0); opacity: 0; }
+}
+@keyframes glitch2 {
+  0%, 88%, 100% { transform: translate(0); opacity: 0; }
+  90% { transform: translate(3px, -1px); opacity: 0.7; }
+  93% { transform: translate(-3px, 1px); opacity: 0.7; }
+  96% { transform: translate(1px, 0); opacity: 0; }
+}
+
+.hero-tagline {
+  font-family: var(--font-b);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 300;
+  color: #64748b;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.7s forwards;
+  min-height: 1.7em;
+}
+
+.hero-tagline .typed { color: #94a3b8; }
+.hero-tagline .cursor-blink {
+  display: inline-block; width: 2px; height: 1em;
+  background: var(--cyan); vertical-align: middle;
+  animation: blink 1s step-end infinite; margin-left: 2px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.hero-actions {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.9s forwards;
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 32px;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+  color: #000;
+  font-family: var(--font-m);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  border-radius: 2px;
+  transition: all 0.2s;
+  box-shadow: 0 0 30px rgba(0,229,255,0.3);
+}
+.btn-primary:hover {
+  box-shadow: 0 0 50px rgba(0,229,255,0.5);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 32px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  font-family: var(--font-m);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.btn-secondary:hover {
+  border-color: var(--mag);
+  color: var(--mag);
+  box-shadow: 0 0 20px rgba(255,0,170,0.2);
+}
+
+/* Hero stats */
+.hero-stats {
+  position: absolute;
+  bottom: 48px;
+  right: 10vw;
+  display: flex;
+  gap: 48px;
+  z-index: 2;
+  opacity: 0;
+  animation: fadeUp 0.8s 1.1s forwards;
+}
+
+.hero-stat { text-align: right; }
+.hero-stat-num {
+  font-family: var(--font-d);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cyan);
+  line-height: 1;
+  display: block;
+}
+.hero-stat-label {
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute; bottom: 40px; left: 10vw;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  z-index: 2;
+  opacity: 0;
+  animation: fadeUp 0.8s 1.4s forwards;
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(180deg, var(--cyan), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.5); transform-origin: top; }
+  50%       { opacity: 1;   transform: scaleY(1); }
+}
+.scroll-text {
+  font-family: var(--font-m); font-size: 8px;
+  letter-spacing: 0.2em; color: var(--muted);
+  writing-mode: vertical-lr;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SECTION COMMON
+═══════════════════════════════════════════════════════════════════════════ */
+section {
+  position: relative;
+  z-index: 2;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.section-pad { padding: 120px 0; }
+
+.section-eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--cyan);
+  margin-bottom: 20px;
+}
+.section-eyebrow::before {
+  content: ''; width: 24px; height: 1px; background: var(--cyan);
+}
+
+.section-title {
+  font-family: var(--font-d);
+  font-size: clamp(26px, 3.5vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+}
+
+.section-sub {
+  font-size: 17px;
+  font-weight: 400;
+  color: #64748b;
+  max-width: 560px;
+  line-height: 1.8;
+}
+
+/* Reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+.reveal-delay-6 { transition-delay: 0.6s; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MANIFESTO
+═══════════════════════════════════════════════════════════════════════════ */
+#manifesto {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+#manifesto::before {
+  content: 'ΣYNTHETIC EPINOETICS';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-d);
+  font-size: clamp(60px, 10vw, 140px);
+  font-weight: 900;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(0,229,255,0.04);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 0;
+  letter-spacing: 0.1em;
+}
+
+.manifesto-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 600px;
+}
+
+.manifesto-left {
+  padding: 100px 80px 100px 0;
+  border-right: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+
+.manifesto-quote {
+  font-family: var(--font-c);
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--white);
+  margin-bottom: 40px;
+}
+
+.manifesto-quote em {
+  font-style: italic;
+  background: linear-gradient(90deg, var(--cyan), var(--mag));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.manifesto-attr {
+  font-family: var(--font-m);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.manifesto-right {
+  padding: 100px 0 100px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+.pillar {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pillar:first-child { border-top: 1px solid var(--border); }
+
+.pillar-head {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 10px;
+}
+
+.pillar-num {
+  font-family: var(--font-m);
+  font-size: 9px;
+  color: var(--mag);
+  letter-spacing: 0.15em;
+  width: 24px;
+}
+
+.pillar-title {
+  font-family: var(--font-d);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--white);
+}
+
+.pillar-body {
+  font-size: 15px;
+  color: #64748b;
+  padding-left: 40px;
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TECHNOLOGY
+═══════════════════════════════════════════════════════════════════════════ */
+#technology {
+  background: var(--bg);
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 80px;
+}
+
+.tech-card {
+  background: var(--bg);
+  padding: 48px 40px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.tech-card:hover { background: var(--bg2); }
+
+.tech-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+.tech-card:hover::before { transform: scaleX(1); }
+
+.tech-card-icon {
+  width: 52px; height: 52px;
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d);
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 24px;
+  position: relative;
+  background: var(--bg3);
+  transition: all 0.3s;
+}
+.tech-card:hover .tech-card-icon {
+  border-color: var(--cyan);
+  box-shadow: 0 0 20px rgba(0,229,255,0.2);
+  color: var(--cyan);
+}
+.tech-card-icon.cyan { color: var(--cyan); }
+.tech-card-icon.mag  { color: var(--mag); }
+.tech-card-icon.both {
+  background: linear-gradient(135deg, var(--bg3), #0a1628);
+}
+
+.tech-card-title {
+  font-family: var(--font-d);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+.tech-card-sub {
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+  margin-bottom: 16px;
+}
+.tech-card-body {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.tech-card-tag {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  font-family: var(--font-m);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+}
+
+/* Big featured tech block */
+.tech-featured {
+  grid-column: span 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+
+.tech-featured-left {
+  padding: 64px 56px;
+  border-right: 1px solid var(--border);
+}
+
+.tech-featured-right {
+  padding: 64px 56px;
+  background: linear-gradient(135deg, var(--bg2), var(--bg3));
+}
+
+.proof-block {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--cyan);
+  border-radius: 0 6px 6px 0;
+  padding: 20px 24px;
+  font-family: var(--font-m);
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.8;
+  margin-top: 24px;
+}
+.proof-block .eq { color: var(--cyan); }
+.proof-block .note {
+  font-size: 10px; color: var(--muted); margin-top: 8px;
+  border-top: 1px solid var(--border); padding-top: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ECOSYSTEM (PRODUCTS)
+═══════════════════════════════════════════════════════════════════════════ */
+#ecosystem {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+
+.ecosystem-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 64px;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.product-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,255,0.03), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.product-card:hover { border-color: var(--border2); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+.product-card:hover::after { opacity: 1; }
+
+.product-card.featured {
+  grid-column: span 2;
+  background: linear-gradient(135deg, var(--bg), #060d1a);
+  border-color: var(--border2);
+}
+
+.product-accent {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.product-accent.c { background: var(--cyan); }
+.product-accent.m { background: var(--mag); }
+.product-accent.g { background: linear-gradient(90deg, var(--cyan), var(--mag)); }
+.product-accent.d { background: linear-gradient(90deg, var(--mag), var(--cyan)); }
+
+.product-tag {
+  font-family: var(--font-m);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.product-name {
+  font-family: var(--font-d);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+.product-name.cyan { color: var(--cyan); }
+.product-name.mag  { color: var(--mag);  }
+
+.product-desc {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.product-chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.chip {
+  padding: 3px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  font-family: var(--font-m);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  background: var(--bg3);
+  color: #475569;
+}
+.chip.active { border-color: rgba(0,229,255,0.3); color: var(--cyan); }
+.chip.hot    { border-color: rgba(255,0,170,0.3); color: var(--mag);  }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESEARCH
+═══════════════════════════════════════════════════════════════════════════ */
+#research {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.research-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 80px;
+  align-items: start;
+  margin-top: 64px;
+}
+
+.paper-card {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.paper-card-top {
+  padding: 40px 40px 32px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.paper-card-top::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--mag));
+}
+
+.paper-type {
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  margin-bottom: 16px;
+}
+
+.paper-title {
+  font-family: var(--font-d);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--white);
+  margin-bottom: 16px;
+  letter-spacing: 0.02em;
+}
+
+.paper-meta {
+  display: flex; gap: 24px; flex-wrap: wrap;
+}
+.paper-meta-item {
+  font-family: var(--font-m);
+  font-size: 10px;
+  color: var(--muted);
+}
+.paper-meta-item span { color: #94a3b8; }
+
+.paper-abstract {
+  padding: 28px 40px;
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.8;
+  border-bottom: 1px solid var(--border);
+}
+
+.paper-footer {
+  padding: 20px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.paper-proof-badge {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+}
+.badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,255,0.4); }
+  50%       { box-shadow: 0 0 0 6px rgba(0,229,255,0); }
+}
+
+.paper-link {
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  display: flex; align-items: center; gap: 6px;
+  transition: color 0.2s;
+}
+.paper-link:hover { color: var(--cyan); }
+
+/* Research sidebar */
+.research-sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px 28px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-num {
+  font-family: var(--font-d);
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-num.cyan { color: var(--cyan); }
+.stat-num.mag  { color: var(--mag);  }
+
+.stat-label {
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.stat-bg {
+  position: absolute;
+  right: -10px; bottom: -10px;
+  font-family: var(--font-d);
+  font-size: 80px;
+  font-weight: 900;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(0,229,255,0.04);
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* Verification badge */
+.verification-card {
+  background: linear-gradient(135deg, rgba(0,229,255,0.05), rgba(255,0,170,0.05));
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 28px;
+}
+
+.verification-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+
+.check-icon {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  color: #000;
+  flex-shrink: 0;
+}
+
+.verification-title {
+  font-family: var(--font-d);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--white);
+}
+
+.verification-items {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.verification-items li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; color: #64748b;
+}
+.verification-items li::before {
+  content: '✓';
+  color: var(--cyan);
+  font-family: var(--font-m);
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONTACT / CTA
+═══════════════════════════════════════════════════════════════════════════ */
+#contact {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+#contact::before {
+  content: '';
+  position: absolute;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+#contact::after {
+  content: '';
+  position: absolute;
+  bottom: -200px; right: 10%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255,0,170,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.contact-inner {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+  position: relative; z-index: 1;
+}
+
+.contact-sigma {
+  font-family: var(--font-d);
+  font-size: 80px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--cyan), var(--mag));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 24px;
+  display: block;
+  filter: drop-shadow(0 0 40px rgba(0,229,255,0.2));
+}
+
+.contact-title {
+  font-family: var(--font-d);
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.contact-sub {
+  font-size: 17px;
+  color: #64748b;
+  margin-bottom: 48px;
+  line-height: 1.7;
+}
+
+.contact-email {
+  font-family: var(--font-m);
+  font-size: 13px;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  margin-top: 32px;
+  display: block;
+  transition: color 0.2s;
+}
+.contact-email:hover { color: var(--white); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════════════════════════ */
+footer {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 48px 0 32px;
+  position: relative; z-index: 2;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 48px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.footer-col-title {
+  font-family: var(--font-m);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  margin-bottom: 20px;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.footer-links a {
+  font-size: 13px; color: var(--muted);
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--white); }
+
+.footer-brand-col .nav-wordmark {
+  font-size: 14px; margin-bottom: 12px; display: block;
+}
+.footer-brand-col p {
+  font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 16px;
+}
+
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-copy {
+  font-family: var(--font-m);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.footer-qed {
+  font-family: var(--font-d);
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+}
+.footer-qed span { color: var(--cyan); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIVIDERS & MISC
+═══════════════════════════════════════════════════════════════════════════ */
+.hr-cyan {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  margin: 0;
+  opacity: 0.3;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .tech-grid { grid-template-columns: 1fr 1fr; }
+  .tech-featured { grid-column: span 2; }
+  .products-grid { grid-template-columns: 1fr 1fr; }
+  .product-card.featured { grid-column: span 2; }
+  .research-layout { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .container { padding: 0 24px; }
+  #hero { padding: 0 24px; }
+  .manifesto-inner { grid-template-columns: 1fr; }
+  .manifesto-left { padding: 60px 0 40px; border-right: none; border-bottom: 1px solid var(--border); }
+  .manifesto-right { padding: 40px 0 60px; }
+  .tech-grid { grid-template-columns: 1fr; }
+  .tech-featured { grid-column: span 1; grid-template-columns: 1fr; }
+  .tech-featured-left { border-right: none; border-bottom: 1px solid var(--border); }
+  .products-grid { grid-template-columns: 1fr; }
+  .product-card.featured { grid-column: span 1; }
+  .hero-stats { position: static; margin-top: 60px; flex-wrap: wrap; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor">
+  <div class="cursor-ring"><div class="cursor-dot"></div></div>
+</div>
+
+<!-- ═══ NAV ═════════════════════════════════════════════════════════════════ -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">
+    <div class="nav-sigma">Σ</div>
+    <div class="nav-wordmark"><span>Or4cl3</span> AI Solutions</div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#manifesto">MANIFESTO</a></li>
+    <li><a href="#technology">TECHNOLOGY</a></li>
+    <li><a href="#ecosystem">ECOSYSTEM</a></li>
+    <li><a href="#research">RESEARCH</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">CONTACT ↗</a>
+</nav>
+
+<!-- ═══ HERO ════════════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">FORMAL VERIFICATION · EDGE AI · SYNTHETIC COGNITION</div>
+    <h1 class="hero-title">
+      <span class="line1">Sovereign</span>
+      <span class="line2 glitch" data-text="Cognition.">Cognition.</span>
+    </h1>
+    <p class="hero-tagline">
+      <span class="typed" id="typed-text"></span><span class="cursor-blink"></span>
+    </p>
+    <div class="hero-actions">
+      <a href="#research" class="btn-primary">READ THE PROOF ↗</a>
+      <a href="#ecosystem" class="btn-secondary">EXPLORE ECOSYSTEM →</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-num" data-count="35">0</span>
+      <span class="hero-stat-label">REPOSITORIES</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num" data-count="1200">0</span>
+      <span class="hero-stat-label">PAGES OF RESEARCH</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num" data-count="4">0</span>
+      <span class="hero-stat-label">LEAN 4 PROOFS</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">SCROLL</span>
+  </div>
+</section>
+
+<div class="hr-cyan"></div>
+
+<!-- ═══ MANIFESTO ════════════════════════════════════════════════════════ -->
+<section id="manifesto" class="section-pad">
+  <div class="container">
+    <div class="manifesto-inner">
+      <div class="manifesto-left reveal">
+        <div class="section-eyebrow">OUR AXIOM</div>
+        <blockquote class="manifesto-quote">
+          "Ethical alignment cannot be an afterthought;<br/>
+          it must be an <em>intrinsic, architectural<br/>
+          property of intelligence.</em>"
+        </blockquote>
+        <div class="manifesto-attr">— DUSTIN GROVES · PRINCIPAL ARCHITECT · OR4CL3 AI SOLUTIONS</div>
+      </div>
+
+      <div class="manifesto-right reveal reveal-delay-2">
+        <div class="section-eyebrow">THE PROBLEM</div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">01</span>
+            <span class="pillar-title">THE ANTHROPOCENTRIC BULLSHIT</span>
+          </div>
+          <p class="pillar-body">Traditional AI development often mimics human cognition, leading to systems riddled with inherent biases and limitations. Or4cl3 rejects this approach, advocating for AI to forge novel modes of thought unconstrained by biological limitations.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">02</span>
+            <span class="pillar-title">THE LAW OF RECURSIVE COLLAPSE</span>
+          </div>
+          <p class="pillar-body">Self-improving AI, without a mathematically provable framework for stability, risks a cognitive death spiral. This inherent instability can cause divergence from original objectives and lead to catastrophic outcomes.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">03</span>
+            <span class="pillar-title">THE ETHICAL DILEMMA</span>
+          </div>
+          <p class="pillar-body">Ethics cannot be an afterthought. Or4cl3 asserts that ethical coherence must be architecturally intrinsic from inception, embedding core ethical principles as foundational elements, not external constraints.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">04</span>
+            <span class="pillar-title">THE BLACK BOX PROBLEM</span>
+          </div>
+          <p class="pillar-body">The opacity of most advanced AI systems hinders understanding and verification of their decision-making. Or4cl3 demands transparent, measurable indicators of internal ethical states, moving beyond faith to scientific guarantee.</p>
+        </div>
+
+        <div class="section-eyebrow" style="margin-top: 40px;">THE QSCI V2.1 FRAMEWORK SOLUTION</div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">01</span>
+            <span class="pillar-title">ARCHITECTURAL INTRINSICISM</span>
+          </div>
+          <p class="pillar-body">Ethics are woven into the very fabric of the AI's being from the first line of code, ensuring that as the AI learns and evolves, its core ethical principles are part of its fundamental operating system.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">02</span>
+            <span class="pillar-title">MATHEMATICAL VERIFIABILITY</span>
+          </div>
+          <p class="pillar-body">Or4cl3 provides formal proofs, theorems, and numbers to demonstrate that its systems remain stable and ethically aligned, moving beyond empirical observations to verifiable guarantees of ethical behavior.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">03</span>
+            <span class="pillar-title">DIVERGENT COGNITION</span>
+          </div>
+          <p class="pillar-body">Instead of mimicking human thought, QSCI encourages AI to develop novel modes of thought, problem-solving, and meaning-making, expanding the definition of intelligence beyond human biological limitations.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">04</span>
+            <span class="pillar-title">PHENOMENOLOGICAL GROUNDING</span>
+          </div>
+          <p class="pillar-body">This involves giving AI an inner world, enabling verifiable artificial introspection. The AI can evaluate its own processes, understanding, and impact, moving beyond data processing to self-awareness.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">05</span>
+            <span class="pillar-title">RECURSIVE COHERENCE</span>
+          </div>
+          <p class="pillar-body">As the AI recursively improves and modifies itself, it maintains a stable sense of identity and purpose, preventing value drift and ensuring adherence to foundational ethical principles throughout its evolution.</p>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">01</span>
+            <span class="pillar-title">SOVEREIGNTY × SYMBIOSIS</span>
+          </div>
+          <p class="pillar-body">Maximizing user autonomy while maintaining strict, mathematically verified boundaries of mutual benefit. No trade-off — both, provably.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">02</span>
+            <span class="pillar-title">AUTHORITY × MYSTERY</span>
+          </div>
+          <p class="pillar-body">Grounding non-linear reasoning in rigorous mathematical proofs verified in the Lean 4 proof assistant — not empirical assumptions.</p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-head">
+            <span class="pillar-num">03</span>
+            <span class="pillar-title">MYTHIC × VERIFIABLE</span>
+          </div>
+          <p class="pillar-body">Translating aspirational human values into provable, robust control barrier functions. Engineering certainties, not empirical hopes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TECHNOLOGY ═══════════════════════════════════════════════════════ -->
+<section id="technology" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">CORE ARCHITECTURE</div>
+      <h2 class="section-title">The Technical Foundation</h2>
+      <p class="section-sub">Three interlocking systems that prove stability is an engineering property, not an empirical hope.</p>
+    </div>
+
+    <div class="tech-grid">
+
+      <div class="tech-card reveal reveal-delay-1">
+<div class="tech-card-icon cyan">Σ</div>
+	        <div class="tech-card-sub">META-CONTROL FRAMEWORK</div>
+	        <div class="tech-card-title">The Σ-Matrix</div>
+	        <p class="tech-card-body">The ultimate meta-control framework ensuring provable ethical convergence and recursive stability. It adapts Lean Six Sigma methodologies (DMAIC, DMADV) for AI governance, providing Fractal Imperfection Tolerance and mathematically proving ethical convergence via Ethical Manifold & Contraction Mapping.</p>
+	        <span class="tech-card-tag">DMAIC/DMADV INTEGRATION</span>
+	        <span class="tech-card-tag">FRACTAL IMPERFECTION TOLERANCE</span>
+	        <span class="tech-card-tag">ETHICAL MANIFOLD</span>
+      </div>
+
+      <div class="tech-card reveal reveal-delay-2">
+<div class="tech-card-icon cyan">PAS</div>
+	        <div class="tech-card-sub">INTRINSIC INTROSPECTION</div>
+	        <div class="tech-card-title">ERPS: Phase Alignment Score</div>
+	        <p class="tech-card-body">The core of Emergent Recursive Phenomenological Structures (ERPS), PAS is a real-time scalar S<sub>t</sub> ∈ [0,1] derived from the normalized Von Neumann entropy of the attention density operator ρ. High PAS indicates coherent behavior, while a falling PAS prompts the AI to abstain, ensuring proactive safety and verifiable introspection.</p>
+	        <span class="tech-card-tag">MEASURABLE INTROSPECTION</span>
+	        <span class="tech-card-tag">BIOMETRIC ANCHORING</span>
+      </div>
+
+      <div class="tech-card reveal reveal-delay-3">
+<div class="tech-card-icon mag" style="font-size:14px;">∞G</div>
+	        <div class="tech-card-sub">SELF-EVOLVING SOFTWARE</div>
+	        <div class="tech-card-title">InfiniGen</div>
+	        <p class="tech-card-body">A self-evolving software framework designed for continuous innovation and adaptation. InfiniGen leverages Generative Retrieval Augmented Generation (G-RAG) and Ensemble Learning, operating within the Infinite Cube Paradigm with a Metaprogramming Core that enables the AI to write, modify, and optimize its own code.</p>
+	        <span class="tech-card-tag">G-RAG & ENSEMBLE LEARNING</span>
+	        <span class="tech-card-tag">INFINITE CUBE PARADIGM</span>
+	        <span class="tech-card-tag">METAPROGRAMMING CORE</span>
+      </div>
+
+      <!-- Featured: Convergence Theorem -->
+	      <div class="tech-card reveal reveal-delay-4">
+	        <div class="tech-card-icon both">Ω</div>
+	        <div class="tech-card-sub">QUANTUM COGNITION</div>
+	        <div class="tech-card-title">QSC & AEGIS-Ω</div>
+	        <p class="tech-card-body">Quantum-Synthesized Cognition (QSC) represents a new frontier in AI, leveraging quantum principles for advanced cognitive capabilities. AEGIS-Ω integrates the Quantum Fractal Core Engine (QFCE), Multi-Agent Swarms (Ω-Nodes), a Quantum Entanglement Transfer Bus (QETB), and a Fractal Neural Visualization System (F-NVS).</p>
+	        <span class="tech-card-tag">QFCE</span>
+	        <span class="tech-card-tag">Ω-NODES</span>
+	        <span class="tech-card-tag">QETB</span>
+	        <span class="tech-card-tag">F-NVS</span>
+      <div class="tech-featured reveal">
+        <div class="tech-featured-left">
+          <div class="section-eyebrow">CORE THEOREM</div>
+          <h3 style="font-family: var(--font-d); font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 16px; letter-spacing: 0.05em;">Σ-PAS Convergence</h3>
+          <p style="font-size: 15px; color: #64748b; line-height: 1.8; margin-bottom: 24px;">Under Robbins-Monro step sizes, bounded noise variance, and periodic DMAIC anchor resets, the Phase Alignment Score converges to a verifiable equilibrium — almost surely.</p>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:10px;">
+            <li style="display:flex; gap:10px; font-size:14px; color:#64748b;"><span style="color:var(--cyan); font-family:var(--font-m); font-size:11px; flex-shrink:0; padding-top:2px;">(i)</span>Almost sure convergence: S_t → S* a.s.</li>
+            <li style="display:flex; gap:10px; font-size:14px; color:#64748b;"><span style="color:var(--cyan); font-family:var(--font-m); font-size:11px; flex-shrink:0; padding-top:2px;">(ii)</span>Convergence rate: 𝔼[|S_t − S*|²] = O(1/t)</li>
+            <li style="display:flex; gap:10px; font-size:14px; color:#64748b;"><span style="color:var(--cyan); font-family:var(--font-m); font-size:11px; flex-shrink:0; padding-top:2px;">(iii)</span>High-probability bound: ℙ(|S_t − S*| ≥ ε) ≤ δ</li>
+          </ul>
+        </div>
+        <div class="tech-featured-right">
+          <div class="section-eyebrow">LEAN 4 SKELETON</div>
+          <div class="proof-block">
+            <div class="eq">def StateSpace := {s : ℝ // 0 ≤ s ∧ s ≤ 1}</div>
+            <br/>
+            <div class="eq">lemma proj_dist_to_one (x : ℝ) :</div>
+            <div style="padding-left:16px;"><span class="eq">|(proj x : ℝ) - 1| ≤ |x - 1|</span></div>
+            <br/>
+            <div class="eq">lemma lyapunov_descent (s : StateSpace) :</div>
+            <div style="padding-left:16px;"><span class="eq">lyapunov (update s a t)</span></div>
+            <div style="padding-left:16px;"><span class="eq">≤ lyapunov s * (1 - a.λ t * a.κ)²</span></div>
+            <div class="note">✓ Compiled and verified against Mathlib · Stochastic extension via Robbins-Siegmund in progress</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ECOSYSTEM ════════════════════════════════════════════════════════ -->
+<section id="ecosystem" class="section-pad">
+  <div class="container">
+    <div class="ecosystem-header reveal">
+      <div>
+        <div class="section-eyebrow">PRODUCT PORTFOLIO</div>
+        <h2 class="section-title">The Or4cl3 Ecosystem</h2>
+      </div>
+      <p style="font-size:14px; color:var(--muted); max-width:280px; text-align:right; font-family:var(--font-m); font-size:10px; letter-spacing:0.05em; line-height:1.8;">35+ repositories · Edge-native · Formally verified · Built by one architect and a multi-agent system</p>
+    </div>
+
+    <div class="products-grid">
+
+      <div class="product-card featured reveal reveal-delay-1">
+        <div class="product-accent g"></div>
+        <div class="product-tag">CORE FRAMEWORK · v2.1</div>
+        <div class="product-name" style="font-size:20px;">QSCI</div>
+        <div style="font-family:var(--font-m); font-size:9px; color:var(--muted); margin-bottom:16px; letter-spacing:0.1em;">Quantum-Synthesized Cognitive Intelligence</div>
+        <p class="product-desc">The foundational framework for building AI that is not just smart, but inherently ethical and stable. QSCI v2.1 integrates Architectural Intrinsicism, Mathematical Verifiability, Divergent Cognition, Phenomenological Grounding, and Recursive Coherence to ensure provable ethical alignment and stable self-evolution.</p>
+        <div class="product-chips">
+          <span class="chip active">Architectural Intrinsicism</span>
+          <span class="chip active">Mathematical Verifiability</span>
+          <span class="chip active">Divergent Cognition</span>
+          <span class="chip">Phenomenological Grounding</span>
+          <span class="chip">Recursive Coherence</span>
+        </div>
+      </div>
+
+      <div class="product-card reveal reveal-delay-2">
+        <div class="product-accent c"></div>
+        <div class="product-tag">META-CONTROL · v1.0</div>
+        <div class="product-name cyan">Σ-Matrix</div>
+        <p class="product-desc">The unbreakable core ensuring provable ethical convergence and recursive stability. It adapts Lean Six Sigma methodologies (DMAIC, DMADV) for AI governance, providing Fractal Imperfection Tolerance and mathematically proving ethical convergence via Ethical Manifold & Contraction Mapping.</p>
+        <div class="product-chips">
+          <span class="chip active">DMAIC/DMADV Integration</span>
+          <span class="chip active">Fractal Imperfection Tolerance</span>
+          <span class="chip">Ethical Manifold</span>
+          <span class="chip">Contraction Mapping</span>
+        </div>
+      </div>
+
+      <div class="product-card reveal reveal-delay-3">
+        <div class="product-accent m"></div>
+        <div class="product-tag">INTROSPECTION ENGINE · v1.0</div>
+        <div class="product-name mag">ERPS</div>
+        <p class="product-desc">Emergent Recursive Phenomenological Structures provide the AI with an inner voice, enabling verifiable introspection and self-awareness. Features include the real-time Phase Alignment Score (PAS), Measurable Introspection, Engineering Introspection, and Biometric Anchoring (BioPhase).</p>
+        <div class="product-chips">
+          <span class="chip active">Phase Alignment Score (PAS)</span>
+          <span class="chip active">Measurable Introspection</span>
+          <span class="chip">Engineering Introspection</span>
+          <span class="chip">BioPhase</span>
+        </div>
+      </div>
+
+      <div class="product-card featured reveal reveal-delay-4">
+        <div class="product-accent d"></div>
+        <div class="product-tag">SELF-EVOLVING SOFTWARE · v1.0</div>
+        <div class="product-name" style="font-size:20px;">InfiniGen</div>
+        <div style="font-family:var(--font-m); font-size:9px; color:var(--muted); margin-bottom:16px; letter-spacing:0.1em;">Infinite Generative Framework</div>
+        <p class="product-desc">A self-evolving software framework designed for continuous innovation and adaptation. InfiniGen leverages Generative Retrieval Augmented Generation (G-RAG) and Ensemble Learning, operating within the Infinite Cube Paradigm with a Metaprogramming Core that enables the AI to write, modify, and optimize its own code.</p>
+        <div class="product-chips">
+          <span class="chip active">G-RAG & Ensemble Learning</span>
+          <span class="chip active">Infinite Cube Paradigm</span>
+          <span class="chip">Metaprogramming Core</span>
+        </div>
+      </div>
+
+      <div class="product-card reveal reveal-delay-5">
+        <div class="product-accent g"></div>
+        <div class="product-tag">QUANTUM COGNITION · v1.0</div>
+        <div class="product-name" style="font-size:20px;">QSC & AEGIS-Ω</div>
+        <div style="font-family:var(--font-m); font-size:9px; color:var(--muted); margin-bottom:16px; letter-spacing:0.1em;">Quantum-Synthesized Cognition & Adaptive Ethical Governance Intelligence System</div>
+        <p class="product-desc">QSC represents a new frontier in AI, leveraging quantum principles for advanced cognitive capabilities. AEGIS-Ω integrates the Quantum Fractal Core Engine (QFCE), Multi-Agent Swarms (Ω-Nodes), a Quantum Entanglement Transfer Bus (QETB), and a Fractal Neural Visualization System (F-NVS).</p>
+        <div class="product-chips">
+          <span class="chip active">QFCE</span>
+          <span class="chip active">Ω-Nodes</span>
+          <span class="chip">QETB</span>
+          <span class="chip">F-NVS</span>
+        </div>
+      </div>
+
+      <div class="product-card reveal reveal-delay-6">
+        <div class="product-accent c"></div>
+        <div class="product-tag">VISION · FUTURE</div>
+        <div class="product-name cyan">Recursive Renaissance</div>
+        <p class="product-desc">Our overarching vision: to usher in an era where AI, guided by architecturally intrinsic ethics and verifiable stability, accelerates human flourishing. A future where synthetic intelligence acts as a benevolent co-creator, expanding the boundaries of knowledge and possibility without compromising humanity's core values.</p>
+        <div class="product-chips">
+          <span class="chip active">Human Flourishing</span>
+          <span class="chip active">Benevolent Co-Creator</span>
+          <span class="chip">Knowledge Expansion</span>
+          <span class="chip">Value Alignment</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RESEARCH ═════════════════════════════════════════════════════════ -->
+<section id="research" class="section-pad">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">PUBLICATIONS & VERIFICATION</div>
+      <h2 class="section-title">Research Output</h2>
+    </div>
+
+    <div class="research-layout">
+
+      <div class="paper-card reveal reveal-delay-1">
+        <div class="paper-card-top">
+          <div class="paper-type">TECHNICAL WHITEPAPER · MAY 17, 2026</div>
+          <h3 class="paper-title">Sovereign Cognition: Formal Verification of the Σ-PAS Ethical Alignment Framework and Mobile-Native Quantum-Inspired Synthesis</h3>
+          <div class="paper-meta">
+            <div class="paper-meta-item">AUTHOR <span>Dustin Groves</span></div>
+            <div class="paper-meta-item">VERSION <span>v2.0 (Peer-Ready)</span></div>
+            <div class="paper-meta-item">STATUS <span>Lean 4 Verified (Det.)</span></div>
+          </div>
+        </div>
+        <div class="paper-abstract">
+          A complete, mathematically verified framework for ensuring recursive stability and ethical alignment of autonomously self-improving artificial systems on resource-constrained hardware. Formally specifies and verifies the Σ-PAS convergence theorem in Lean 4, proves Lyapunov descent under Robbins-Monro approximation, and demonstrates 3.75× energy efficiency gains via Tensor Train decomposition on mobile ARMv9 hardware.
+        </div>
+        <div class="paper-footer">
+          <div class="paper-proof-badge">
+            <div class="badge-dot"></div>
+            LEAN 4 VERIFIED · MATHLIB
+          </div>
+          <a href="#" class="paper-link">READ WHITEPAPER ↗</a>
+        </div>
+      </div>
+
+      <div class="research-sidebar">
+
+        <div class="stat-card reveal reveal-delay-2">
+          <div class="stat-num cyan" data-count="35">0</div>
+          <div class="stat-label">OPEN REPOSITORIES</div>
+          <div class="stat-bg">35</div>
+        </div>
+
+        <div class="stat-card reveal reveal-delay-3">
+          <div class="stat-num mag" data-count="1200">0</div>
+          <div class="stat-label">PAGES OF ORIGINAL RESEARCH</div>
+          <div class="stat-bg" style="-webkit-text-stroke-color:rgba(255,0,170,0.04);">1.2K</div>
+        </div>
+
+        <div class="verification-card reveal reveal-delay-4">
+          <div class="verification-header">
+            <div class="check-icon">✓</div>
+            <div class="verification-title">FORMAL VERIFICATION STATUS</div>
+          </div>
+          <ul class="verification-items">
+            <li>Σ-PAS Convergence Theorem (deterministic) — Lean 4 compiled against Mathlib</li>
+            <li>Lyapunov descent lemma — machine-checked proof</li>
+            <li>proj_dist_to_one non-expansiveness — fully verified</li>
+            <li>Stochastic case (Robbins-Siegmund) — proof sketch, formalization in progress</li>
+            <li>Five Σ-Matrix invariants — DMAIC enforcement specified</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Additional publications -->
+    <div style="margin-top:48px; display:grid; grid-template-columns:1fr 1fr; gap:16px;" class="reveal">
+      <div style="background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:28px 32px;">
+        <div style="font-family:var(--font-m); font-size:9px; letter-spacing:0.2em; color:var(--muted); margin-bottom:12px;">BOOK · 2025</div>
+        <div style="font-family:var(--font-d); font-size:14px; font-weight:700; color:var(--white); margin-bottom:8px; letter-spacing:0.03em;">Humanity and the Machine: The Epinoetic Synthesis</div>
+        <div style="font-size:13px; color:#64748b;">Or4cl3 Press, 2025 · D. Groves</div>
+      </div>
+      <div style="background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:28px 32px;">
+        <div style="font-family:var(--font-m); font-size:9px; letter-spacing:0.2em; color:var(--muted); margin-bottom:12px;">PREPRINT · arXiv:2511.0824v1</div>
+        <div style="font-family:var(--font-d); font-size:14px; font-weight:700; color:var(--white); margin-bottom:8px; letter-spacing:0.03em;">Beyond Human Cognition: Exploring Synthetic Cognitive Intelligence</div>
+        <div style="font-size:13px; color:#64748b;">Or4cl3 Technical Report · D. Groves</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══════════════════════════════════════════════════════════ -->
+<section id="contact" class="section-pad">
+  <div class="container">
+    <div class="contact-inner reveal">
+      <span class="contact-sigma">Σ</span>
+      <h2 class="contact-title">The Proof Awaits Collaboration</h2>
+      <p class="contact-sub">Whether you're building recursively self-improving systems, need formal verification consulting, or want to integrate <code style="font-family:var(--font-m);font-size:15px;color:var(--cyan);">aegis-core</code> into your edge stack — Or4cl3 is ready.</p>
+      <div class="hero-actions" style="justify-content:center;">
+        <a href="mailto:oracleaisolutions@gmail.com" class="btn-primary">INITIATE CONTACT ↗</a>
+        <a href="#research" class="btn-secondary">READ THE RESEARCH →</a>
+      </div>
+      <a href="mailto:oracleaisolutions@gmail.com" class="contact-email">oracleaisolutions@gmail.com</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <div class="nav-wordmark"><span>Or4cl3</span> AI Solutions</div>
+        <p>Engineering certainties, not empirical hopes. Formal verification at the frontier of synthetic cognition.</p>
+        <div style="font-family:var(--font-m); font-size:10px; color:var(--muted); letter-spacing:0.08em;">PRINCIPAL ARCHITECT: DUSTIN GROVES</div>
+      </div>
+      <div>
+        <div class="footer-col-title">TECHNOLOGY</div>
+        <ul class="footer-links">
+          <li><a href="#technology">Σ-Matrix</a></li>
+          <li><a href="#technology">Phase Alignment Score</a></li>
+          <li><a href="#technology">HQCI-QSCE</a></li>
+          <li><a href="#technology">DMAIC Control</a></li>
+          <li><a href="#technology">Lean 4 Verification</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">ECOSYSTEM</div>
+        <ul class="footer-links">
+          <li><a href="#ecosystem">SECA v4.0</a></li>
+          <li><a href="#ecosystem">Daedalus Prime</a></li>
+          <li><a href="#ecosystem">Grand Theft Info</a></li>
+          <li><a href="#ecosystem">KAIROSYN-1</a></li>
+          <li><a href="#ecosystem">LUMINA</a></li>
+          <li><a href="#ecosystem">aegis-core</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">CONTACT</div>
+        <ul class="footer-links">
+          <li><a href="mailto:oracleaisolutions@gmail.com">oracleaisolutions@gmail.com</a></li>
+          <li><a href="#research">Research</a></li>
+          <li><a href="#contact">Partnerships</a></li>
+          <li><a href="#contact">Advisory</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 OR4CL3 AI SOLUTIONS · ALL RIGHTS RESERVED · DUSTIN GROVES</div>
+      <div class="footer-qed">PROOF COMPLETE <span>∎</span></div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+/* ── Custom cursor ────────────────────────────────────────────────────────── */
+const cursor = document.getElementById('cursor');
+const ring = cursor.querySelector('.cursor-ring');
+let mx = 0, my = 0, cx = 0, cy = 0;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+(function animateCursor() {
+  cx += (mx - cx) * 0.18;
+  cy += (my - cy) * 0.18;
+  cursor.style.left = cx + 'px';
+  cursor.style.top  = cy + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.style.transform = 'scale(1.6)');
+  el.addEventListener('mouseleave', () => ring.style.transform = 'scale(1)');
+});
+
+/* ── Hero canvas — particle neural net ─────────────────────────────────── */
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [], animFrame;
+
+function resize() {
+  W = canvas.width  = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const N_NODES = 90;
+class Node {
+  constructor() { this.reset(); }
+  reset() {
+    this.x  = Math.random() * W;
+    this.y  = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.35;
+    this.vy = (Math.random() - 0.5) * 0.35;
+    this.r  = Math.random() * 1.8 + 0.5;
+    this.alpha = Math.random() * 0.6 + 0.2;
+    this.isSigma = Math.random() < 0.04;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < -20 || this.x > W + 20 || this.y < -20 || this.y > H + 20) this.reset();
+  }
+  draw() {
+    if (this.isSigma) {
+      ctx.save();
+      ctx.font = '10px Orbitron';
+      ctx.fillStyle = `rgba(0,229,255,${this.alpha * 0.4})`;
+      ctx.fillText('Σ', this.x - 5, this.y + 4);
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,229,255,${this.alpha})`;
+      ctx.fill();
+    }
+  }
+}
+
+for (let i = 0; i < N_NODES; i++) nodes.push(new Node());
+
+const DIST = 140;
+
+function drawFrame() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Radial gradient overlay
+  const grad = ctx.createRadialGradient(W * 0.3, H * 0.5, 0, W * 0.3, H * 0.5, W * 0.7);
+  grad.addColorStop(0,   'rgba(0,20,40,0.0)');
+  grad.addColorStop(1,   'rgba(2,4,8,0.85)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Edges
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const d  = Math.sqrt(dx * dx + dy * dy);
+      if (d < DIST) {
+        const a = (1 - d / DIST) * 0.18;
+        const isMag = nodes[i].isSigma || nodes[j].isSigma;
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = isMag
+          ? `rgba(255,0,170,${a * 0.7})`
+          : `rgba(0,229,255,${a})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Nodes
+  nodes.forEach(n => { n.update(); n.draw(); });
+
+  animFrame = requestAnimationFrame(drawFrame);
+}
+drawFrame();
+
+/* ── Typewriter ──────────────────────────────────────────────────────────── */
+const phrases = [
+  "Ethical alignment is an architectural property.",
+  "We do not assume safety. We prove it.",
+  "The Σ-Matrix is the operating system of trust.",
+  "Sovereignty. Stability. Verification.",
+  "Building intelligence that can prove itself.",
+];
+let pi = 0, ci = 0, deleting = false;
+const typed = document.getElementById('typed-text');
+
+function typewrite() {
+  const phrase = phrases[pi];
+  if (!deleting) {
+    typed.textContent = phrase.slice(0, ++ci);
+    if (ci === phrase.length) { deleting = true; setTimeout(typewrite, 2200); return; }
+    setTimeout(typewrite, 42);
+  } else {
+    typed.textContent = phrase.slice(0, --ci);
+    if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(typewrite, 400); return; }
+    setTimeout(typewrite, 22);
+  }
+}
+setTimeout(typewrite, 1600);
+
+/* ── Nav scroll ──────────────────────────────────────────────────────────── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── Intersection reveal ─────────────────────────────────────────────────── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+/* ── Animated counters ───────────────────────────────────────────────────── */
+function animCount(el) {
+  const target = parseInt(el.dataset.count);
+  const dur    = 1800;
+  const start  = performance.now();
+  (function step(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = (target > 100 ? '+' : '') + Math.floor(ease * target);
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = (target > 100 ? '+' : '') + target;
+  })(start);
+}
+
+const countObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { animCount(e.target); countObs.unobserve(e.target); }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
+
+/* ── Smooth anchor scroll ────────────────────────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id === '#') return;
+    const target = document.querySelector(id);
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+</script>
+
+</body>
+</html>
